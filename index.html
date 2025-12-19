@@ -1,0 +1,2209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scam Report System - Tamil Nadu</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      margin: 0;
+      padding: 20px;
+      color: #343a40;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+      padding: 20px;
+      background: linear-gradient(90deg, #007bff 0%, #0056b3 100%);
+      color: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .tagline {
+      font-size: 1.2rem;
+      opacity: 0.9;
+    }
+    
+    .content-wrapper {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .form-section {
+      flex: 1;
+      min-width: 300px;
+    }
+    
+    .map-section {
+      flex: 2;
+      min-width: 300px;
+    }
+    
+    form {
+      background: #fff; 
+      padding: 25px; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    form label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    form input, form textarea, form select {
+      display: block; 
+      width: 100%; 
+      padding: 12px;
+      border: 1px solid #ced4da; 
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.3s;
+    }
+    
+    form input:focus, form textarea:focus, form select:focus {
+      border-color: #007bff;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.25);
+    }
+    
+    form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    
+    .date-group {
+      display: flex;
+      gap: 10px;
+    }
+    
+    .date-group select {
+      flex: 1;
+    }
+    
+    form button { 
+      background: #28a745; 
+      color: #fff; 
+      border: none; 
+      cursor: pointer; 
+      padding: 14px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 8px;
+      width: 100%;
+      transition: background 0.3s;
+    }
+    
+    form button:hover { 
+      background: #218838;
+    }
+    
+    .map-instructions {
+      background: #e7f3ff;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 0.9rem;
+    }
+    
+    .reports-section {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      overflow: hidden;
+      margin-bottom: 30px;
+    }
+    
+    .section-header {
+      background: #343a40;
+      color: white;
+      padding: 15px 20px;
+      font-size: 1.3rem;
+    }
+    
+    table {
+      width: 100%; 
+      border-collapse: collapse;
+    }
+    
+    th, td { 
+      padding: 16px; 
+      border-bottom: 1px solid #dee2e6; 
+      text-align: left; 
+    }
+    
+    th { 
+      background: #f8f9fa;
+      font-weight: 600;
+      color: #495057;
+    }
+    
+    tr:hover {
+      background-color: #f8f9fa;
+    }
+    
+    .delete-btn { 
+      background: #dc3545; 
+      color: white; 
+      border: none; 
+      padding: 8px 16px; 
+      border-radius: 6px; 
+      cursor: pointer; 
+      font-weight: 600;
+      transition: background 0.3s;
+    }
+    
+    .delete-btn:hover {
+      background: #c82333;
+    }
+    
+    #map { 
+      height: 600px; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      z-index: 1;
+    }
+    
+    .stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+    
+    .stat-card {
+      flex: 1;
+      min-width: 200px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: #007bff;
+      margin-bottom: 10px;
+    }
+    
+    .stat-label {
+      font-size: 1.1rem;
+      color: #6c757d;
+    }
+    
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      color: #6c757d;
+      border-top: 1px solid #dee2e6;
+    }
+    
+    @media (max-width: 768px) {
+      .content-wrapper {
+        flex-direction: column;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .date-group {
+        flex-direction: column;
+      }
+    }
+    
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+      font-weight: 600;
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(-20px);
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    
+    .notification.success {
+      background: #28a745;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .notification.error {
+      background: #dc3545;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .server-status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      margin-left: 15px;
+    }
+    
+    .server-status.connected {
+      background: #28a745;
+      color: white;
+    }
+    
+    .server-status.disconnected {
+      background: #dc3545;
+      color: white;
+    }
+    
+    .location-coords {
+      background: #f8f9fa;
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    
+    /* Clustering Controls */
+    .clustering-controls {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+    
+    .clustering-buttons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+    
+    .cluster-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .cluster-btn.dbscan {
+      background: #007bff;
+      color: white;
+    }
+    
+    .cluster-btn.kmeans {
+      background: #28a745;
+      color: white;
+    }
+    
+    .cluster-btn.hotspots {
+      background: #ffc107;
+      color: black;
+    }
+    
+    .cluster-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-2px);
+    }
+    
+    .kmeans-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    
+    .kmeans-controls select {
+      flex: 1;
+    }
+    
+    .cluster-results {
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 8px;
+      margin-top: 15px;
+      font-size: 0.9rem;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    
+    .cluster-info {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: white;
+      border-radius: 6px;
+      border-left: 4px solid #007bff;
+    }
+    
+    .cluster-item {
+      background: white;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 6px;
+      border-left: 4px solid #007bff;
+    }
+    
+    .noise-item {
+      border-left-color: #dc3545;
+    }
+    
+    .hotspot-item {
+      border-left-color: #ffc107;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #6c757d;
+    }
+    
+    .error-message {
+      background: #f8d7da;
+      color: #721c24;
+      padding: 10px;
+      border-radius: 6px;
+      margin: 10px 0;
+      border-left: 4px solid #dc3545;
+    }
+    
+    .success-message {
+      background: #d1edff;
+      color: #004085;
+      padding: 10px;
+      border-radius: 6px;
+      margin: 10px 0;
+      border-left: 4px solid #007bff;
+    }
+    
+    /* Map Legend */
+    .map-legend {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+      max-width: 250px;
+    }
+    
+    .legend-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      color: #333;
+    }
+    
+    .legend-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 0.9rem;
+    }
+    
+    .legend-color {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      margin-right: 8px;
+      border: 2px solid #333;
+    }
+    
+    .cluster-controls {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 15px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+    
+    .cluster-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .toggle-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #007bff;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+    
+    .analysis-active {
+      border: 3px solid #ffc107;
+      box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
+    }
+    
+    /* New styles for coordinate input */
+    .coordinate-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .coordinate-group input {
+      flex: 1;
+    }
+    
+    .location-method {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .location-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      background: #f8f9fa;
+      border: 2px solid #dee2e6;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+    
+    .location-tab.active {
+      background: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+    
+    .location-content {
+      display: none;
+    }
+    
+    .location-content.active {
+      display: block;
+    }
+    
+    .coordinate-btn {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+    }
+    
+    .coordinate-btn:hover {
+      background: #5a6268;
+    }
+    
+    /* Spiderfier styles */
+    .spiderfied-marker {
+      animation: pulse 0.5s;
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📢 Scam Report System (Tamil Nadu)</h1>
+      <p class="tagline">Report and track scam activities across Tamil Nadu with AI Clustering</p>
+      <div>
+        <span>Backend Status:</span>
+        <span id="serverStatus" class="server-status">Checking...</span>
+      </div>
+    </header>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="total-reports">0</div>
+        <div class="stat-label">Total Reports</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="top-district">-</div>
+        <div class="stat-label">Most Reported District</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="reports-today">0</div>
+        <div class="stat-label">Reports Today</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="clusters-found">0</div>
+        <div class="stat-label">Active Clusters</div>
+      </div>
+    </div>
+
+    <!-- Clustering Controls -->
+    <div class="clustering-controls">
+      <h3>🔍 AI Scam Pattern Analysis</h3>
+      <div class="clustering-buttons">
+        <button class="cluster-btn dbscan" onclick="runDBSCAN()" id="dbscanBtn">
+          🎯 DBSCAN Clustering
+        </button>
+        <div class="kmeans-controls">
+          <button class="cluster-btn kmeans" onclick="runKMeans()" id="kmeansBtn">
+            📊 K-Means Clustering
+          </button>
+          <select id="kValue">
+            <option value="3">K=3</option>
+            <option value="4">K=4</option>
+            <option value="5">K=5</option>
+            <option value="6">K=6</option>
+          </select>
+        </div>
+        <button class="cluster-btn hotspots" onclick="runHotspotAnalysis()" id="hotspotsBtn">
+          🚨 District Hotspots
+        </button>
+        <button class="cluster-btn" onclick="clearClustering()" style="background: #6c757d; color: white;">
+          🗑️ Clear Analysis
+        </button>
+      </div>
+      <div id="clusterResults" class="cluster-results">
+        <p class="loading">Select a clustering method to analyze scam patterns...</p>
+      </div>
+    </div>
+
+    <div class="content-wrapper">
+      <div class="form-section">
+        <form id="scamForm">
+          <div class="form-group">
+            <label for="district">District *</label>
+            <select id="district" required>
+              <option value="">Select District</option>
+              <!-- Districts will be loaded dynamically -->
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="city">City *</label>
+            <input type="text" id="city" placeholder="Enter city name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="pincode">Pincode *</label>
+            <input type="text" id="pincode" placeholder="Enter 6-digit pincode" required pattern="[0-9]{6}" title="6-digit pincode">
+            <small style="color: #6c757d; margin-top: 5px; display: block;">
+              Enter pincode to get approximate location
+            </small>
+          </div>
+          
+          <div class="form-group">
+            <label>Location Selection Method</label>
+            <div class="location-method">
+              <div class="location-tab active" onclick="switchLocationMethod('pincode')">
+                📍 Use Pincode
+              </div>
+              <div class="location-tab" onclick="switchLocationMethod('coordinates')">
+                📐 Enter Coordinates
+              </div>
+              <div class="location-tab" onclick="switchLocationMethod('map')">
+                🗺️ Click on Map
+              </div>
+            </div>
+          </div>
+          
+          <!-- Pincode Method -->
+          <div id="pincodeMethod" class="location-content active">
+            <div class="form-group">
+              <label>Get Location from Pincode</label>
+              <button type="button" class="coordinate-btn" onclick="getLocationFromPincode()" id="geocodeBtn">
+                🔍 Find Location from Pincode
+              </button>
+              <div class="location-coords">
+                <span>Location Found: </span>
+                <span id="pincode-location">Not yet searched</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Coordinate Entry Method -->
+          <div id="coordinatesMethod" class="location-content">
+            <div class="form-group">
+              <label>Enter Exact Coordinates</label>
+              <div class="coordinate-group">
+                <input type="number" id="latitude-input" placeholder="Latitude (e.g., 13.0827)" step="0.000001" min="8.0" max="13.5">
+                <input type="number" id="longitude-input" placeholder="Longitude (e.g., 80.2707)" step="0.000001" min="76.5" max="80.5">
+              </div>
+              <button type="button" class="coordinate-btn" onclick="setCoordinatesFromInput()" id="setCoordsBtn">
+                📍 Set These Coordinates
+              </button>
+              <div class="location-coords">
+                <span>Coordinates Set: </span>
+                <span id="coordinate-location">None</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Map Click Method -->
+          <div id="mapMethod" class="location-content">
+            <div class="form-group">
+              <label>Click on Map to Select Location</label>
+              <div class="map-instructions">
+                <p>Click on the map below to mark the exact location of the scam</p>
+                <div class="location-coords">
+                  <span>Selected Location: </span>
+                  <span id="selected-location">None</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Hidden fields to store final coordinates -->
+          <input type="hidden" id="latitude" name="latitude">
+          <input type="hidden" id="longitude" name="longitude">
+          
+          <div class="form-group">
+            <label for="description">Scam Description *</label>
+            <textarea id="description" placeholder="Describe the scam in detail" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="scam-date">When did the scam happen? *</label>
+            <div class="date-group">
+              <select id="scam-month" required>
+                <option value="">Month</option>
+                <option value="1">January</option>
+                <option value="2">February</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+              <select id="scam-year" required>
+                <option value="">Year</option>
+                <!-- Years will be loaded dynamically -->
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" id="submitBtn">Submit Report</button>
+        </form>
+        
+        <div class="reports-section">
+          <div class="section-header">
+            Recent Scam Reports
+          </div>
+          <div style="overflow-x: auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>District</th>
+                  <th>City</th>
+                  <th>Pincode</th>
+                  <th>Date</th>
+                  <th>Description</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="scamTableBody">
+                <tr>
+                  <td colspan="6" style="text-align: center;">Loading reports...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <div class="map-section">
+        <h2>🗺️ Interactive Scam Map (Tamil Nadu)</h2>
+        <p style="margin-bottom: 10px; color: #6c757d;">Click on the map to pin exact location for new reports</p>
+        <div id="map"></div>
+        
+        <!-- Map Legend -->
+        <div id="mapLegend" class="map-legend" style="display: none;">
+          <div class="legend-title">Map Legend</div>
+          <div id="legendContent"></div>
+        </div>
+        
+        <!-- Cluster Controls -->
+        <div class="cluster-controls">
+          <div class="cluster-toggle">
+            <span class="toggle-label">Show Cluster Labels</span>
+            <label class="switch">
+              <input type="checkbox" id="clusterLabelsToggle" onchange="toggleClusterLabels()">
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="cluster-toggle">
+            <span class="toggle-label">Show Noise Points</span>
+            <label class="switch">
+              <input type="checkbox" id="noisePointsToggle" checked onchange="toggleNoisePoints()">
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <p>© 2024 Tamil Nadu Scam Report System | AI-Powered Pattern Detection</p>
+    </footer>
+  </div>
+
+  <div id="notification" class="notification"></div>
+
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script>
+    // Configuration
+    const API_BASE_URL = 'http://localhost:5000/api';
+    
+    // Tamil Nadu districts with coordinates
+    const districtCoords = {
+      "Ariyalur": [11.1375, 79.0750],
+      "Chengalpattu":[12.6819,79.9888],
+      "Chennai": [13.0827, 80.2707],
+      "Coimbatore": [11.0168, 76.9558],
+      "Cuddalore": [11.7447, 79.7680],
+      "Dharmapuri": [12.1211, 78.1582],
+      "Dindigul": [10.3624, 77.9695],
+      "Erode": [11.3410, 77.7172],
+      "Kallakurichi": [11.7400, 78.9600],
+      "Kanchipuram": [12.8352, 79.7001],
+      "Kanyakumari": [8.0883, 77.5385],
+      "Karur": [10.9574, 78.0769],
+      "Krishnagiri": [12.5186, 78.2137],
+      "Madurai": [9.9252, 78.1198],
+      "Mayiladuthurai": [11.1035, 79.6550],
+      "Nagapattinam": [10.7667, 79.8417],
+      "Namakkal": [11.2220, 78.1672],
+      "Nagercoil": [8.1833, 77.4119],
+      "Nilgiris": [11.4600, 76.6400],
+      "Perambalur": [11.2340, 78.8820],
+      "Pudukkottai": [10.3800, 78.8200],
+      "Ramanathapuram": [9.3800, 78.8200],
+      "Ranipet": [12.9270, 79.3200],
+      "Salem": [11.6643, 78.1460],
+      "Sivaganga": [9.8430, 78.4800],
+      "Tenkasi": [8.9600, 77.3000],
+      "Thanjavur": [10.7869, 79.1378],
+      "Theni": [10.0100, 77.4800],
+      "Thoothukudi": [8.7642, 78.1348],
+      "Tiruchirappalli": [10.7905, 78.7047],
+      "Tirunelveli": [8.7139, 77.7567],
+      "Tirupathur": [12.4900, 78.5600],
+      "Tiruppur": [11.1085, 77.3411],
+      "Tiruvallur": [13.1500, 79.9167],
+      "Tiruvannamalai": [12.2300, 79.0700],
+      "Tiruvarur": [10.7727, 79.6368],
+      "Vellore": [12.9165, 79.1325],
+      "Viluppuram": [11.9428, 79.4973],
+      "Virudhunagar": [9.5800, 77.9600]
+    };
+
+    // Initialize map
+    const map = L.map("map").setView([10.8505, 78.5], 7);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "© OpenStreetMap contributors"
+    }).addTo(map);
+
+    // Variables for map interaction
+    let selectedLocationMarker = null;
+    let selectedLatitude = null;
+    let selectedLongitude = null;
+    let currentLocationMethod = 'pincode'; // 'pincode', 'coordinates', or 'map'
+    let clusterMarkers = [];
+    let regularMarkers = [];
+    let clusterLabels = [];
+    let currentAnalysisType = null;
+    let clusterLayerGroup = L.layerGroup().addTo(map);
+    let noiseLayerGroup = L.layerGroup().addTo(map);
+    let centerLayerGroup = L.layerGroup().addTo(map);
+    
+    // Track spiderfied markers
+    let spiderfiedMarkers = [];
+    let spiderLines = [];
+
+    // Color schemes for different clustering methods
+    const clusterColors = {
+      dbscan: ['#ff4444', '#4444ff', '#44ff44', '#ffff44', '#ff44ff', '#44ffff', '#ff8844', '#8844ff'],
+      kmeans: ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6', '#1abc9c', '#d35400', '#34495e'],
+      hotspots: ['#ff4444', '#ff6b6b', '#ff8e8e', '#ffb1b1']
+    };
+
+    // Add click event to map for pinning location
+    map.on('click', function(e) {
+      if (currentLocationMethod === 'map') {
+        // Remove existing marker if any
+        if (selectedLocationMarker) {
+          map.removeLayer(selectedLocationMarker);
+        }
+        
+        // Add new marker
+        selectedLocationMarker = L.marker(e.latlng).addTo(map)
+          .bindPopup('Selected Location for New Report')
+          .openPopup();
+        
+        // Store coordinates
+        selectedLatitude = e.latlng.lat;
+        selectedLongitude = e.latlng.lng;
+        
+        // Update hidden fields
+        document.getElementById('latitude').value = selectedLatitude;
+        document.getElementById('longitude').value = selectedLongitude;
+        
+        // Update UI
+        document.getElementById('selected-location').textContent = 
+          `${selectedLatitude.toFixed(6)}, ${selectedLongitude.toFixed(6)}`;
+        
+        showNotification("Location selected from map!", "success");
+      }
+    });
+
+    // Switch location method
+    function switchLocationMethod(method) {
+      currentLocationMethod = method;
+      
+      // Update tabs
+      document.querySelectorAll('.location-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      document.querySelectorAll('.location-content').forEach(content => {
+        content.classList.remove('active');
+      });
+      
+      // Activate selected tab and content
+      event.target.classList.add('active');
+      document.getElementById(method + 'Method').classList.add('active');
+      
+      // Clear any selected location if switching methods
+      if (selectedLocationMarker) {
+        map.removeLayer(selectedLocationMarker);
+        selectedLocationMarker = null;
+      }
+      
+      selectedLatitude = null;
+      selectedLongitude = null;
+      document.getElementById('latitude').value = '';
+      document.getElementById('longitude').value = '';
+      
+      showNotification(`Switched to ${method} location method`, "success");
+    }
+
+    // Get location from pincode using Nominatim API
+    async function getLocationFromPincode() {
+      const pincode = document.getElementById('pincode').value;
+      const geocodeBtn = document.getElementById('geocodeBtn');
+      
+      if (!pincode || pincode.length !== 6) {
+        showNotification("Please enter a valid 6-digit pincode", "error");
+        return;
+      }
+      
+      try {
+        geocodeBtn.disabled = true;
+        geocodeBtn.innerHTML = '⏳ Searching...';
+        
+        // Use Nominatim API for geocoding
+        const response = await fetch(`https://nominatim.openstreetmap.org/search?postalcode=${pincode}&country=india&format=json&limit=1`);
+        
+        if (!response.ok) {
+          throw new Error('Geocoding service failed');
+        }
+        
+        const data = await response.json();
+        
+        if (data.length === 0) {
+          showNotification("Could not find location for this pincode. Please try coordinates or map click.", "error");
+          document.getElementById('pincode-location').textContent = "Not found";
+          return;
+        }
+        
+        const location = data[0];
+        selectedLatitude = parseFloat(location.lat);
+        selectedLongitude = parseFloat(location.lon);
+        
+        // Update hidden fields
+        document.getElementById('latitude').value = selectedLatitude;
+        document.getElementById('longitude').value = selectedLongitude;
+        
+        // Update UI
+        document.getElementById('pincode-location').textContent = 
+          `${selectedLatitude.toFixed(6)}, ${selectedLongitude.toFixed(6)}`;
+        
+        // Remove existing marker if any
+        if (selectedLocationMarker) {
+          map.removeLayer(selectedLocationMarker);
+        }
+        
+        // Add marker to map
+        selectedLocationMarker = L.marker([selectedLatitude, selectedLongitude]).addTo(map)
+          .bindPopup(`Location from pincode ${pincode}`)
+          .openPopup();
+        
+        // Zoom to location
+        map.setView([selectedLatitude, selectedLongitude], 12);
+        
+        showNotification(`Found location for pincode ${pincode}`, "success");
+        
+      } catch (error) {
+        console.error('Geocoding error:', error);
+        showNotification(`Error finding location: ${error.message}`, "error");
+        document.getElementById('pincode-location').textContent = "Error";
+      } finally {
+        geocodeBtn.disabled = false;
+        geocodeBtn.innerHTML = '🔍 Find Location from Pincode';
+      }
+    }
+
+    // Set coordinates from manual input
+    function setCoordinatesFromInput() {
+      const latInput = document.getElementById('latitude-input');
+      const lngInput = document.getElementById('longitude-input');
+      const setCoordsBtn = document.getElementById('setCoordsBtn');
+      
+      const lat = parseFloat(latInput.value);
+      const lng = parseFloat(lngInput.value);
+      
+      if (isNaN(lat) || isNaN(lng)) {
+        showNotification("Please enter valid latitude and longitude values", "error");
+        return;
+      }
+      
+      // Validate coordinates for Tamil Nadu region
+      if (lat < 8.0 || lat > 13.5 || lng < 76.5 || lng > 80.5) {
+        showNotification("Please enter coordinates within Tamil Nadu region (Lat: 8-13.5, Lng: 76.5-80.5)", "error");
+        return;
+      }
+      
+      selectedLatitude = lat;
+      selectedLongitude = lng;
+      
+      // Update hidden fields
+      document.getElementById('latitude').value = selectedLatitude;
+      document.getElementById('longitude').value = selectedLongitude;
+      
+      // Update UI
+      document.getElementById('coordinate-location').textContent = 
+        `${selectedLatitude.toFixed(6)}, ${selectedLongitude.toFixed(6)}`;
+      
+      // Remove existing marker if any
+      if (selectedLocationMarker) {
+        map.removeLayer(selectedLocationMarker);
+      }
+      
+      // Add marker to map
+      selectedLocationMarker = L.marker([selectedLatitude, selectedLongitude]).addTo(map)
+        .bindPopup('Manually entered coordinates')
+        .openPopup();
+      
+      // Zoom to location
+      map.setView([selectedLatitude, selectedLongitude], 12);
+      
+      showNotification("Coordinates set successfully!", "success");
+    }
+
+    // Show notification
+    function showNotification(message, type = 'success') {
+      const notification = document.getElementById('notification');
+      notification.textContent = message;
+      notification.className = `notification ${type}`;
+      
+      setTimeout(() => {
+        notification.className = 'notification';
+      }, 4000);
+    }
+
+    // Update server status indicator
+    function updateServerStatus(connected) {
+      const statusElement = document.getElementById('serverStatus');
+      if (connected) {
+        statusElement.textContent = 'Connected';
+        statusElement.className = 'server-status connected';
+      } else {
+        statusElement.textContent = 'Disconnected';
+        statusElement.className = 'server-status disconnected';
+      }
+    }
+
+    // Load districts into dropdown
+    function loadDistricts() {
+      const districtSelect = document.getElementById('district');
+      
+      // Clear existing options
+      districtSelect.innerHTML = '<option value="">Select District</option>';
+      
+      // Add all Tamil Nadu districts
+      Object.keys(districtCoords).sort().forEach(district => {
+        const option = document.createElement('option');
+        option.value = district;
+        option.textContent = district;
+        districtSelect.appendChild(option);
+      });
+    }
+
+    // Load years into dropdown
+    function loadYears() {
+      const yearSelect = document.getElementById('scam-year');
+      const currentYear = new Date().getFullYear();
+      
+      // Clear existing options
+      yearSelect.innerHTML = '<option value="">Year</option>';
+      
+      // Add years from 2010 to current year
+      for (let year = currentYear; year >= 2010; year--) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        yearSelect.appendChild(option);
+      }
+    }
+
+    // Clear all cluster markers from map
+    function clearClusterMarkers() {
+      clusterLayerGroup.clearLayers();
+      noiseLayerGroup.clearLayers();
+      centerLayerGroup.clearLayers();
+      clusterMarkers = [];
+      clusterLabels = [];
+      currentAnalysisType = null;
+      
+      // Remove analysis active class from map
+      document.getElementById('map').classList.remove('analysis-active');
+      
+      // Hide legend
+      document.getElementById('mapLegend').style.display = 'none';
+      
+      // Reset cluster count
+      document.getElementById('clusters-found').textContent = '0';
+    }
+
+    // Clear all regular markers from map
+    function clearRegularMarkers() {
+      regularMarkers.forEach(marker => {
+        map.removeLayer(marker);
+      });
+      regularMarkers = [];
+      spiderfiedMarkers.forEach(marker => {
+        map.removeLayer(marker);
+      });
+      spiderfiedMarkers = [];
+      spiderLines.forEach(line => {
+        map.removeLayer(line);
+      });
+      spiderLines = [];
+    }
+
+    // Clear clustering and show normal view
+    function clearClustering() {
+      clearClusterMarkers();
+      document.getElementById('clusterResults').innerHTML = 
+        '<p class="loading">Select a clustering method to analyze scam patterns...</p>';
+      loadScams(); // Reload normal markers
+      showNotification("Clustering cleared. Showing all reports.", "success");
+    }
+
+    // Set button loading state
+    function setButtonLoading(buttonId, loading) {
+      const button = document.getElementById(buttonId);
+      if (loading) {
+        button.disabled = true;
+        button.innerHTML = '⏳ Processing...';
+      } else {
+        button.disabled = false;
+        switch(buttonId) {
+          case 'dbscanBtn':
+            button.innerHTML = '🎯 DBSCAN Clustering';
+            break;
+          case 'kmeansBtn':
+            button.innerHTML = '📊 K-Means Clustering';
+            break;
+          case 'hotspotsBtn':
+            button.innerHTML = '🚨 District Hotspots';
+            break;
+        }
+      }
+    }
+
+    // Toggle cluster labels
+    function toggleClusterLabels() {
+      const showLabels = document.getElementById('clusterLabelsToggle').checked;
+      clusterLabels.forEach(label => {
+        if (showLabels) {
+          map.addLayer(label);
+        } else {
+          map.removeLayer(label);
+        }
+      });
+    }
+
+    // Toggle noise points
+    function toggleNoisePoints() {
+      const showNoise = document.getElementById('noisePointsToggle').checked;
+      if (showNoise) {
+        map.addLayer(noiseLayerGroup);
+      } else {
+        map.removeLayer(noiseLayerGroup);
+      }
+    }
+
+    // Update map legend
+    function updateLegend(analysisType, clusters) {
+      const legend = document.getElementById('mapLegend');
+      const legendContent = document.getElementById('legendContent');
+      
+      legend.style.display = 'block';
+      legendContent.innerHTML = '';
+      
+      if (analysisType === 'dbscan') {
+        // Group clusters
+        const clusterGroups = {};
+        clusters.forEach(item => {
+          if (!clusterGroups[item.cluster]) {
+            clusterGroups[item.cluster] = { count: 0, isNoise: item.is_noise };
+          }
+          clusterGroups[item.cluster].count++;
+        });
+        
+        Object.keys(clusterGroups).sort((a, b) => {
+          if (a === '-1') return 1;
+          if (b === '-1') return -1;
+          return parseInt(a) - parseInt(b);
+        }).forEach(clusterId => {
+          const group = clusterGroups[clusterId];
+          const color = group.isNoise ? '#666666' : clusterColors.dbscan[clusterId % clusterColors.dbscan.length];
+          const label = group.isNoise ? 'Noise Points' : `Cluster ${clusterId}`;
+          
+          const legendItem = document.createElement('div');
+          legendItem.className = 'legend-item';
+          legendItem.innerHTML = `
+            <div class="legend-color" style="background-color: ${color};"></div>
+            <span>${label} (${group.count})</span>
+          `;
+          legendContent.appendChild(legendItem);
+        });
+        
+      } else if (analysisType === 'kmeans') {
+        // For K-Means, show clusters and centers
+        const clusterGroups = {};
+        clusters.forEach(item => {
+          if (!clusterGroups[item.cluster]) {
+            clusterGroups[item.cluster] = 0;
+          }
+          clusterGroups[item.cluster]++;
+        });
+        
+        Object.keys(clusterGroups).sort().forEach(clusterId => {
+          const color = clusterColors.kmeans[clusterId % clusterColors.kmeans.length];
+          
+          const legendItem = document.createElement('div');
+          legendItem.className = 'legend-item';
+          legendItem.innerHTML = `
+            <div class="legend-color" style="background-color: ${color};"></div>
+            <span>Cluster ${clusterId} (${clusterGroups[clusterId]})</span>
+          `;
+          legendContent.appendChild(legendItem);
+        });
+        
+        // Add center marker to legend
+        const centerItem = document.createElement('div');
+        centerItem.className = 'legend-item';
+        centerItem.innerHTML = `
+          <div class="legend-color" style="background-color: #000; width: 25px; height: 25px;"></div>
+          <span>Cluster Center</span>
+        `;
+        legendContent.appendChild(centerItem);
+        
+      } else if (analysisType === 'hotspots') {
+        const hotspotItem = document.createElement('div');
+        hotspotItem.className = 'legend-item';
+        hotspotItem.innerHTML = `
+          <div class="legend-color" style="background-color: #ff4444;"></div>
+          <span>🚨 Hotspot District</span>
+        `;
+        legendContent.appendChild(hotspotItem);
+        
+        const normalItem = document.createElement('div');
+        normalItem.className = 'legend-item';
+        normalItem.innerHTML = `
+          <div class="legend-color" style="background-color: #666666;"></div>
+          <span>✅ Normal District</span>
+        `;
+        legendContent.appendChild(normalItem);
+      }
+    }
+
+    // Simple spiderfier for overlapping markers
+    function spiderfyMarkers(locationGroup) {
+      const { coords, scams } = locationGroup;
+      
+      // Clear any existing spiderfied markers
+      unspiderfy();
+      
+      if (scams.length <= 1) return;
+      
+      const angleStep = (2 * Math.PI) / scams.length;
+      const radius = 0.02; // Degrees for offset
+      
+      // Create lines from center to each marker
+      for (let i = 0; i < scams.length; i++) {
+        const angle = i * angleStep;
+        const offsetLat = coords[0] + radius * Math.cos(angle);
+        const offsetLng = coords[1] + radius * Math.sin(angle);
+        
+        // Create line from center to spiderfied marker
+        const line = L.polyline([coords, [offsetLat, offsetLng]], {
+          color: '#666',
+          weight: 1,
+          opacity: 0.5,
+          dashArray: '5, 5'
+        }).addTo(map);
+        spiderLines.push(line);
+        
+        // Create spiderfied marker
+        const scam = scams[i];
+        const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const dateStr = scam.scam_month && scam.scam_year ? 
+          `${monthNames[scam.scam_month - 1]} ${scam.scam_year}` : 'Date not specified';
+        
+        const marker = L.marker([offsetLat, offsetLng], {
+          icon: L.divIcon({
+            className: 'spiderfied-marker',
+            html: `<div style="background: #ff4444; color: white; border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-weight: bold;">${i+1}</div>`,
+            iconSize: [24, 24]
+          })
+        }).addTo(map)
+        .bindPopup(`
+          <div style="max-width: 300px;">
+            <strong>📍 ${scam.district} District</strong><br>
+            <strong>Scam ${i+1} of ${scams.length} at this location</strong><br>
+            <strong>City:</strong> ${scam.city}<br>
+            <strong>Pincode:</strong> ${scam.pincode}<br>
+            <strong>Date:</strong> ${dateStr}<br>
+            <strong>Description:</strong> ${scam.description}
+          </div>
+        `);
+        
+        spiderfiedMarkers.push(marker);
+      }
+    }
+
+    // Unspiderfy markers
+    function unspiderfy() {
+      spiderfiedMarkers.forEach(marker => {
+        map.removeLayer(marker);
+      });
+      spiderLines.forEach(line => {
+        map.removeLayer(line);
+      });
+      spiderfiedMarkers = [];
+      spiderLines = [];
+    }
+
+    // Run DBSCAN clustering
+    async function runDBSCAN() {
+      try {
+        setButtonLoading('dbscanBtn', true);
+        showNotification("Running DBSCAN clustering analysis...", "success");
+        
+        const response = await fetch(`${API_BASE_URL}/clusters/dbscan`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'DBSCAN analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        if (data.message && data.clusters.length === 0) {
+          document.getElementById('clusterResults').innerHTML = 
+            `<div class="success-message">${data.message}</div>`;
+          showNotification(data.message, "success");
+          return;
+        }
+        
+        // Clear existing markers
+        clearClusterMarkers();
+        clearRegularMarkers();
+        
+        currentAnalysisType = 'dbscan';
+        
+        // Display results
+        displayDBSCANResults(data);
+        
+        // Visualize on map
+        visualizeDBSCANOnMap(data.clusters);
+        
+        // Update cluster count
+        document.getElementById('clusters-found').textContent = data.n_clusters;
+        
+        showNotification(`DBSCAN analysis completed! Found ${data.n_clusters} clusters with ${data.n_noise} noise points.`, "success");
+        
+      } catch (error) {
+        console.error('DBSCAN Error:', error);
+        showNotification(`DBSCAN Error: ${error.message}`, 'error');
+        document.getElementById('clusterResults').innerHTML = `
+          <div class="error-message">
+            <strong>DBSCAN Error:</strong> ${error.message}
+          </div>
+        `;
+      } finally {
+        setButtonLoading('dbscanBtn', false);
+      }
+    }
+
+    // Run K-Means clustering
+    async function runKMeans() {
+      const kValue = document.getElementById('kValue').value;
+      try {
+        setButtonLoading('kmeansBtn', true);
+        showNotification(`Running K-Means analysis with K=${kValue}...`, "success");
+        
+        const response = await fetch(`${API_BASE_URL}/clusters/kmeans?k=${kValue}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'K-Means analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        if (data.message && data.clusters.length === 0) {
+          document.getElementById('clusterResults').innerHTML = 
+            `<div class="success-message">${data.message}</div>`;
+          showNotification(data.message, "success");
+          return;
+        }
+        
+        // Clear existing markers
+        clearClusterMarkers();
+        clearRegularMarkers();
+        
+        currentAnalysisType = 'kmeans';
+        
+        // Display results
+        displayKMeansResults(data);
+        
+        // Visualize on map
+        visualizeKMeansOnMap(data.clusters, data.centers);
+        
+        // Update cluster count
+        document.getElementById('clusters-found').textContent = data.n_clusters;
+        
+        showNotification(`K-Means analysis completed with ${data.n_clusters} clusters!`, "success");
+        
+      } catch (error) {
+        console.error('K-Means Error:', error);
+        showNotification(`K-Means Error: ${error.message}`, 'error');
+        document.getElementById('clusterResults').innerHTML = `
+          <div class="error-message">
+            <strong>K-Means Error:</strong> ${error.message}
+          </div>
+        `;
+      } finally {
+        setButtonLoading('kmeansBtn', false);
+      }
+    }
+
+    // Run hotspot analysis
+    async function runHotspotAnalysis() {
+      try {
+        setButtonLoading('hotspotsBtn', true);
+        showNotification("Running district hotspot analysis...", "success");
+        
+        const response = await fetch(`${API_BASE_URL}/analytics/hotspots`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || 'Hotspot analysis failed');
+        }
+        
+        const data = await response.json();
+        
+        if (data.error) {
+          throw new Error(data.error);
+        }
+
+        if (data.message && data.hotspots.length === 0) {
+          document.getElementById('clusterResults').innerHTML = 
+            `<div class="success-message">${data.message}</div>`;
+          showNotification(data.message, "success");
+          return;
+        }
+        
+        // Clear existing markers
+        clearClusterMarkers();
+        clearRegularMarkers();
+        
+        currentAnalysisType = 'hotspots';
+        
+        // Display results
+        displayHotspotResults(data);
+        
+        // Visualize on map
+        visualizeHotspotsOnMap(data.hotspots);
+        
+        // Update cluster count
+        document.getElementById('clusters-found').textContent = data.hotspot_count;
+        
+        showNotification(`Hotspot analysis completed! Found ${data.hotspot_count} hotspot districts.`, "success");
+        
+      } catch (error) {
+        console.error('Hotspot Analysis Error:', error);
+        showNotification(`Hotspot Analysis Error: ${error.message}`, 'error');
+        document.getElementById('clusterResults').innerHTML = `
+          <div class="error-message">
+            <strong>Hotspot Analysis Error:</strong> ${error.message}
+          </div>
+        `;
+      } finally {
+        setButtonLoading('hotspotsBtn', false);
+      }
+    }
+
+    // Display DBSCAN results
+    function displayDBSCANResults(data) {
+      const resultsDiv = document.getElementById('clusterResults');
+      let html = `
+        <div class="cluster-info">
+          <h4>🎯 DBSCAN Clustering Results</h4>
+          <p><strong>Clusters Found:</strong> ${data.n_clusters}</p>
+          <p><strong>Noise Points:</strong> ${data.n_noise}</p>
+          <p><strong>Total Points Analyzed:</strong> ${data.total_points}</p>
+        </div>
+      `;
+      
+      // Group by cluster
+      const clusters = {};
+      data.clusters.forEach(item => {
+        if (!clusters[item.cluster]) {
+          clusters[item.cluster] = [];
+        }
+        clusters[item.cluster].push(item);
+      });
+      
+      // Display clusters
+      Object.keys(clusters).sort((a, b) => {
+        if (a === '-1') return 1;
+        if (b === '-1') return -1;
+        return parseInt(a) - parseInt(b);
+      }).forEach(clusterId => {
+        const cluster = clusters[clusterId];
+        const isNoise = clusterId === '-1';
+        const uniqueDistricts = [...new Set(cluster.map(item => item.district))];
+        
+        html += `
+          <div class="cluster-item ${isNoise ? 'noise-item' : ''}">
+            <strong>${isNoise ? '🚫 Noise Points' : `📊 Cluster ${clusterId}`}</strong> 
+            (${cluster.length} points)
+            ${!isNoise ? `<br><strong>Districts:</strong> ${uniqueDistricts.join(', ')}` : ''}
+          </div>
+        `;
+      });
+      
+      resultsDiv.innerHTML = html;
+    }
+
+    // Display K-Means results
+    function displayKMeansResults(data) {
+      const resultsDiv = document.getElementById('clusterResults');
+      let html = `
+        <div class="cluster-info">
+          <h4>📊 K-Means Clustering Results</h4>
+          <p><strong>Number of Clusters (K):</strong> ${data.n_clusters}</p>
+          <p><strong>Inertia (Within-cluster variance):</strong> ${data.inertia.toFixed(2)}</p>
+          <p><strong>Total Points Analyzed:</strong> ${data.total_points}</p>
+        </div>
+      `;
+      
+      // Group by cluster
+      const clusters = {};
+      data.clusters.forEach(item => {
+        if (!clusters[item.cluster]) {
+          clusters[item.cluster] = [];
+        }
+        clusters[item.cluster].push(item);
+      });
+      
+      // Display clusters
+      Object.keys(clusters).sort().forEach(clusterId => {
+        const cluster = clusters[clusterId];
+        const uniqueDistricts = [...new Set(cluster.map(item => item.district))];
+        
+        html += `
+          <div class="cluster-item">
+            <strong>📊 Cluster ${clusterId}</strong> (${cluster.length} points)
+            <br><strong>Districts:</strong> ${uniqueDistricts.join(', ')}
+          </div>
+        `;
+      });
+      
+      resultsDiv.innerHTML = html;
+    }
+
+    // Display hotspot results
+    function displayHotspotResults(data) {
+      const resultsDiv = document.getElementById('clusterResults');
+      const hotspots = data.hotspots.filter(h => h.is_hotspot);
+      const nonHotspots = data.hotspots.filter(h => !h.is_hotspot);
+      
+      let html = `
+        <div class="cluster-info">
+          <h4>🚨 District Hotspot Analysis</h4>
+          <p><strong>Hotspot Districts:</strong> ${data.hotspot_count}</p>
+          <p><strong>Normal Activity Districts:</strong> ${nonHotspots.length}</p>
+          <p><strong>Total Districts Analyzed:</strong> ${data.total_districts}</p>
+        </div>
+      `;
+      
+      if (hotspots.length > 0) {
+        html += `<div class="cluster-item hotspot-item">
+          <strong>🚨 HOTSPOT DISTRICTS (High Scam Activity):</strong><br>`;
+        hotspots.forEach(hotspot => {
+          html += `• ${hotspot.district} (${hotspot.scam_count} scams)<br>`;
+        });
+        html += `</div>`;
+      }
+      
+      if (nonHotspots.length > 0) {
+        html += `<div class="cluster-item">
+          <strong>✅ Normal Activity Districts:</strong><br>`;
+        nonHotspots.slice(0, 10).forEach(district => {
+          html += `• ${district.district} (${district.scam_count} scams)<br>`;
+        });
+        if (nonHotspots.length > 10) {
+          html += `... and ${nonHotspots.length - 10} more districts<br>`;
+        }
+        html += `</div>`;
+      }
+      
+      resultsDiv.innerHTML = html;
+    }
+
+    // Visualize DBSCAN on map
+    function visualizeDBSCANOnMap(clusters) {
+      // Add analysis active effect
+      document.getElementById('map').classList.add('analysis-active');
+      
+      clusters.forEach(item => {
+        const isNoise = item.is_noise;
+        const color = isNoise ? '#666666' : clusterColors.dbscan[item.cluster % clusterColors.dbscan.length];
+        const radius = isNoise ? 6 : 8;
+        
+        const marker = L.circleMarker([item.latitude, item.longitude], {
+          radius: radius,
+          fillColor: color,
+          color: '#000',
+          weight: 1,
+          opacity: 1,
+          fillOpacity: 0.8
+        });
+        
+        const popupContent = `
+          <div style="max-width: 300px;">
+            <strong>${item.district}</strong><br>
+            <small>${item.description.substring(0, 100)}...</small><br>
+            <strong>Cluster:</strong> ${isNoise ? '<span style="color: red;">Noise</span>' : item.cluster}
+            ${!isNoise ? `<br><strong>Points in Cluster:</strong> ${clusters.filter(c => c.cluster === item.cluster).length}` : ''}
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent);
+        
+        // Add to appropriate layer group
+        if (isNoise) {
+          noiseLayerGroup.addLayer(marker);
+        } else {
+          clusterLayerGroup.addLayer(marker);
+        }
+        
+        clusterMarkers.push(marker);
+        
+        // Add cluster labels for non-noise points
+        if (!isNoise && document.getElementById('clusterLabelsToggle').checked) {
+          const label = L.marker([item.latitude, item.longitude], {
+            icon: L.divIcon({
+              className: 'cluster-label',
+              html: `<div style="background: ${color}; color: white; padding: 5px; border-radius: 10px; font-weight: bold;">Cluster ${item.cluster}</div>`,
+              iconSize: [60, 20]
+            })
+          });
+          clusterLabels.push(label);
+          map.addLayer(label);
+        }
+      });
+      
+      // Update legend
+      updateLegend('dbscan', clusters);
+      
+      // Fit map to show all markers
+      if (clusterMarkers.length > 0) {
+        const group = new L.featureGroup([...clusterLayerGroup.getLayers(), ...noiseLayerGroup.getLayers()]);
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
+    }
+
+    // Visualize K-Means on map
+    function visualizeKMeansOnMap(clusters, centers) {
+      // Add analysis active effect
+      document.getElementById('map').classList.add('analysis-active');
+      
+      // Plot data points
+      clusters.forEach(item => {
+        const color = clusterColors.kmeans[item.cluster % clusterColors.kmeans.length];
+        
+        const marker = L.circleMarker([item.latitude, item.longitude], {
+          radius: 6,
+          fillColor: color,
+          color: '#000',
+          weight: 1,
+          opacity: 1,
+          fillOpacity: 0.7
+        });
+        
+        const popupContent = `
+          <div style="max-width: 300px;">
+            <strong>${item.district}</strong><br>
+            <small>${item.description.substring(0, 100)}...</small><br>
+            <strong>Cluster:</strong> ${item.cluster}
+            <br><strong>Distance from Center:</strong> ${item.distance_from_center.toFixed(2)} km
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent);
+        clusterLayerGroup.addLayer(marker);
+        clusterMarkers.push(marker);
+        
+        // Add cluster labels
+        if (document.getElementById('clusterLabelsToggle').checked) {
+          const label = L.marker([item.latitude, item.longitude], {
+            icon: L.divIcon({
+              className: 'cluster-label',
+              html: `<div style="background: ${color}; color: white; padding: 5px; border-radius: 10px; font-weight: bold;">Cluster ${item.cluster}</div>`,
+              iconSize: [60, 20]
+            })
+          });
+          clusterLabels.push(label);
+          map.addLayer(label);
+        }
+      });
+      
+      // Plot cluster centers
+      if (centers && centers.length > 0) {
+        centers.forEach((center, index) => {
+          const color = clusterColors.kmeans[index % clusterColors.kmeans.length];
+          
+          const centerMarker = L.circleMarker([center[0], center[1]], {
+            radius: 12,
+            fillColor: color,
+            color: '#000',
+            weight: 3,
+            opacity: 1,
+            fillOpacity: 0.9
+          });
+          
+          centerMarker.bindPopup(`
+            <div style="text-align: center;">
+              <strong>Cluster ${index} Center</strong><br>
+              <small>Central point of scam activity</small>
+            </div>
+          `);
+          centerLayerGroup.addLayer(centerMarker);
+          clusterMarkers.push(centerMarker);
+        });
+      }
+      
+      // Update legend
+      updateLegend('kmeans', clusters);
+      
+      // Fit map to show all markers
+      if (clusterMarkers.length > 0) {
+        const group = new L.featureGroup([...clusterLayerGroup.getLayers(), ...centerLayerGroup.getLayers()]);
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
+    }
+
+    // Visualize hotspots on map
+    function visualizeHotspotsOnMap(hotspots) {
+      // Add analysis active effect
+      document.getElementById('map').classList.add('analysis-active');
+      
+      hotspots.forEach(hotspot => {
+        const color = hotspot.is_hotspot ? '#ff4444' : '#666666';
+        const radius = Math.max(10, Math.min(25, hotspot.scam_count * 1.5));
+        
+        const marker = L.circleMarker([hotspot.latitude, hotspot.longitude], {
+          radius: radius,
+          fillColor: color,
+          color: '#000',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.7
+        });
+        
+        const status = hotspot.is_hotspot ? 
+          '<span style="color: red; font-weight: bold;">🚨 HOTSPOT AREA</span>' : 
+          '<span style="color: green;">✅ Normal Activity</span>';
+        
+        const popupContent = `
+          <div style="max-width: 250px;">
+            <strong>${hotspot.district}</strong><br>
+            <strong>Scam Count:</strong> ${hotspot.scam_count}<br>
+            ${status}
+          </div>
+        `;
+        
+        marker.bindPopup(popupContent);
+        
+        if (hotspot.is_hotspot) {
+          clusterLayerGroup.addLayer(marker);
+        } else {
+          noiseLayerGroup.addLayer(marker);
+        }
+        
+        clusterMarkers.push(marker);
+      });
+      
+      // Update legend
+      updateLegend('hotspots', hotspots);
+      
+      // Fit map to show all markers
+      if (clusterMarkers.length > 0) {
+        const group = new L.featureGroup([...clusterLayerGroup.getLayers(), ...noiseLayerGroup.getLayers()]);
+        map.fitBounds(group.getBounds().pad(0.1));
+      }
+    }
+
+    // API functions
+    const api = {
+      // Get all scam reports
+      getAllScams: async () => {
+        try {
+          const response = await fetch(`${API_BASE_URL}/scams`);
+          if (!response.ok) throw new Error('Failed to fetch scams');
+          const data = await response.json();
+          updateServerStatus(true);
+          return data;
+        } catch (error) {
+          console.error('API Error:', error);
+          updateServerStatus(false);
+          return [];
+        }
+      },
+      
+      // Add a new scam report
+      addScam: async (scamData) => {
+        try {
+          const response = await fetch(`${API_BASE_URL}/scams`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(scamData)
+          });
+          
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to add scam');
+          }
+          const data = await response.json();
+          updateServerStatus(true);
+          return data;
+        } catch (error) {
+          console.error('API Error:', error);
+          updateServerStatus(false);
+          throw error;
+        }
+      },
+      
+      // Delete a scam report
+      deleteScam: async (id) => {
+        try {
+          const response = await fetch(`${API_BASE_URL}/scams/${id}`, {
+            method: 'DELETE'
+          });
+          
+          if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || 'Failed to delete scam');
+          }
+          updateServerStatus(true);
+          return true;
+        } catch (error) {
+          console.error('API Error:', error);
+          updateServerStatus(false);
+          throw error;
+        }
+      }
+    };
+
+    // Load scams and update UI
+    async function loadScams() {
+      try {
+        const scams = await api.getAllScams();
+        const tbody = document.getElementById("scamTableBody");
+        
+        if (scams.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 40px;">No scam reports yet. Be the first to report!</td></tr>';
+        } else {
+          tbody.innerHTML = "";
+          scams.slice(0, 8).forEach(scam => {
+            const tr = document.createElement("tr");
+            const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            const dateStr = scam.scam_month && scam.scam_year ? 
+              `${monthNames[scam.scam_month - 1]} ${scam.scam_year}` : 'Not specified';
+            
+            tr.innerHTML = `
+              <td><strong>${scam.district}</strong></td>
+              <td>${scam.city}</td>
+              <td>${scam.pincode}</td>
+              <td><small>${dateStr}</small></td>
+              <td><small>${scam.description.substring(0, 50)}${scam.description.length > 50 ? '...' : ''}</small></td>
+              <td><button class="delete-btn" onclick="deleteScam(${scam.id})">Delete</button></td>
+            `;
+            tbody.appendChild(tr);
+          });
+        }
+
+        // Update stats
+        document.getElementById('total-reports').textContent = scams.length;
+        
+        // Find most reported district
+        const districtCounts = {};
+        scams.forEach(scam => {
+          const district = scam.district;
+          districtCounts[district] = (districtCounts[district] || 0) + 1;
+        });
+        
+        let topDistrict = '-';
+        let maxCount = 0;
+        for (const district in districtCounts) {
+          if (districtCounts[district] > maxCount) {
+            maxCount = districtCounts[district];
+            topDistrict = district;
+          }
+        }
+        document.getElementById('top-district').textContent = topDistrict;
+        
+        // Count reports from today
+        const today = new Date().toDateString();
+        const reportsToday = scams.filter(scam => {
+          const scamDate = new Date(scam.created_at).toDateString();
+          return scamDate === today;
+        }).length;
+        document.getElementById('reports-today').textContent = reportsToday;
+
+        // Update map markers (only if no clustering is active)
+        if (currentAnalysisType === null) {
+          clearRegularMarkers();
+          
+          // Group scams by location to handle overlapping markers
+          const locationGroups = {};
+          
+          scams.forEach(scam => {
+            let coords;
+            
+            // Use exact coordinates if available, otherwise use district center
+            if (scam.latitude && scam.longitude) {
+              coords = [scam.latitude, scam.longitude];
+            } else {
+              const district = scam.district;
+              coords = districtCoords[district];
+            }
+            
+            if (coords) {
+              const key = `${coords[0].toFixed(6)}_${coords[1].toFixed(6)}`;
+              if (!locationGroups[key]) {
+                locationGroups[key] = {
+                  coords: coords,
+                  scams: []
+                };
+              }
+              locationGroups[key].scams.push(scam);
+            }
+          });
+          
+          // Create markers for each location group
+          Object.values(locationGroups).forEach((locationGroup) => {
+            const { coords, scams } = locationGroup;
+            
+            // If multiple scams at same location, create cluster marker
+            if (scams.length > 1) {
+              const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+              
+              // Create a circle marker with number indicator
+              const marker = L.circleMarker(coords, {
+                radius: 10 + (scams.length * 2), // Size based on number of scams
+                fillColor: '#ff4444',
+                color: '#000',
+                weight: 2,
+                opacity: 1,
+                fillOpacity: 0.8
+              }).addTo(map);
+              
+              // Create popup content with all scams at this location
+              let popupContent = `<div style="max-width: 350px;">
+                <strong>📍 ${scams[0].district} District</strong><br>
+                <strong>City:</strong> ${scams[0].city}<br>
+                <strong>${scams.length} Scams at this location</strong>
+                <button onclick="event.stopPropagation(); spiderfyMarkers(${JSON.stringify(locationGroup).replace(/"/g, '&quot;')})" style="background: #007bff; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; margin: 5px 0;">
+                  🕷️ Spread Out Markers
+                </button>
+                <hr>`;
+              
+              scams.forEach((scam, idx) => {
+                const dateStr = scam.scam_month && scam.scam_year ? 
+                  `${monthNames[scam.scam_month - 1]} ${scam.scam_year}` : 'Date not specified';
+                
+                popupContent += `
+                  <div style="margin-bottom: 10px; padding: 5px; background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'}; border-radius: 4px;">
+                    <strong>Scam ${idx + 1}:</strong><br>
+                    <small><strong>Report ID:</strong> ${scam.id}</small><br>
+                    <small><strong>Date:</strong> ${dateStr}</small><br>
+                    <small><strong>Description:</strong> ${scam.description.substring(0, 80)}${scam.description.length > 80 ? '...' : ''}</small>
+                  </div>
+                `;
+              });
+              
+              popupContent += `</div>`;
+              
+              marker.bindPopup(popupContent);
+              regularMarkers.push(marker);
+              
+            } else {
+              // Single scam at this location - create normal marker
+              const scam = scams[0];
+              const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+              const dateStr = scam.scam_month && scam.scam_year ? 
+                `${monthNames[scam.scam_month - 1]} ${scam.scam_year}` : 'Date not specified';
+              
+              const marker = L.marker(coords).addTo(map)
+                .bindPopup(`
+                  <div style="max-width: 300px;">
+                    <strong>📍 ${scam.district} District</strong><br>
+                    <strong>City:</strong> ${scam.city}<br>
+                    <strong>Pincode:</strong> ${scam.pincode}<br>
+                    <strong>Date:</strong> ${dateStr}<br>
+                    <strong>Description:</strong> ${scam.description}
+                  </div>
+                `);
+              regularMarkers.push(marker);
+            }
+          });
+          
+          // Fit map to show all markers
+          if (regularMarkers.length > 0) {
+            const group = new L.featureGroup(regularMarkers);
+            map.fitBounds(group.getBounds().pad(0.1));
+          }
+        }
+      } catch (err) {
+        console.error("Error loading scams:", err);
+        showNotification("Error loading scam reports", "error");
+      }
+    }
+
+    // Add a new scam report
+    document.getElementById("scamForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      
+      const submitBtn = document.getElementById('submitBtn');
+      const originalText = submitBtn.innerHTML;
+      
+      const district = document.getElementById("district").value;
+      const city = document.getElementById("city").value;
+      const pincode = document.getElementById("pincode").value;
+      const description = document.getElementById("description").value;
+      const scamMonth = document.getElementById("scam-month").value;
+      const scamYear = document.getElementById("scam-year").value;
+      const latitude = document.getElementById("latitude").value;
+      const longitude = document.getElementById("longitude").value;
+
+      if (!district) {
+        showNotification("Please select a district", "error");
+        return;
+      }
+
+      if (!scamMonth || !scamYear) {
+        showNotification("Please select both month and year", "error");
+        return;
+      }
+
+      // Validate that location was selected
+      if (!latitude || !longitude) {
+        showNotification("Please select a location using one of the methods above", "error");
+        return;
+      }
+
+      try {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '⏳ Submitting...';
+        
+        await api.addScam({
+          district,
+          city,
+          state: "Tamil Nadu",
+          pincode,
+          description,
+          scam_month: parseInt(scamMonth),
+          scam_year: parseInt(scamYear),
+          latitude: parseFloat(latitude),
+          longitude: parseFloat(longitude)
+        });
+        
+        // Reset form
+        document.getElementById("scamForm").reset();
+        
+        // Clear location selections
+        document.getElementById('pincode-location').textContent = 'Not yet searched';
+        document.getElementById('coordinate-location').textContent = 'None';
+        document.getElementById('selected-location').textContent = 'None';
+        document.getElementById('latitude-input').value = '';
+        document.getElementById('longitude-input').value = '';
+        document.getElementById('latitude').value = '';
+        document.getElementById('longitude').value = '';
+        
+        if (selectedLocationMarker) {
+          map.removeLayer(selectedLocationMarker);
+          selectedLocationMarker = null;
+        }
+        
+        selectedLatitude = null;
+        selectedLongitude = null;
+        
+        showNotification("Scam report submitted successfully!", "success");
+        loadScams();
+        
+      } catch (err) {
+        console.error("Error adding scam:", err);
+        showNotification(`Error submitting report: ${err.message}`, "error");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+      }
+    });
+
+    // Delete a scam report
+    async function deleteScam(id) {
+      if (confirm("Are you sure you want to delete this scam report?")) {
+        try {
+          await api.deleteScam(id);
+          showNotification("Scam report deleted successfully!", "success");
+          loadScams();
+        } catch (err) {
+          console.error("Error deleting scam:", err);
+          showNotification(`Error deleting report: ${err.message}`, "error");
+        }
+      }
+    }
+
+    // Initialize the application
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('Initializing Scam Report System...');
+      loadDistricts();
+      loadYears();
+      loadScams();
+      
+      // Test backend connection
+      setTimeout(() => {
+        api.getAllScams().then(scams => {
+          console.log(`Loaded ${scams.length} scam reports`);
+        });
+      }, 1000);
+    });
+  </script>
+</body>
+</html>
